@@ -13,6 +13,14 @@ const CanvasDots: React.FC = () => {
     const lightGreenDot = "#90EE90";
     const color = "#CECECE";
     let animationFrameId: number;
+    let timeoutId: ReturnType<typeof setTimeout>;
+    let stopped = false;
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    const container = canvas!.parentElement ?? document.body;
+    const getWidth = () => container.clientWidth;
+    const getHeight = () => container.clientHeight;
 
     const mousePosition = {
       x: window.innerWidth / 2,
@@ -23,11 +31,11 @@ const CanvasDots: React.FC = () => {
 
     function calculateDotNumber() {
       const factor = 0.0005;
-      return Math.floor(window.innerWidth * window.innerHeight * factor);
+      return Math.floor(getWidth() * getHeight() * factor);
     }
 
     function calculateRadiusNumber() {
-      const factor = window.innerWidth * window.innerHeight;
+      const factor = getWidth() * getHeight();
       return Math.floor((230 / (1920 * 1080)) * factor);
     }
 
@@ -86,7 +94,8 @@ const CanvasDots: React.FC = () => {
             const dx = this.x - j_dot.x;
             const dy = this.y - j_dot.y;
             const mouse_dx = this.x - mousePosition.x;
-            const mouse_dy = this.y - mousePosition.y - 1 * scrollPosition;
+            const mouse_dy =
+              this.y - (mousePosition.y + scrollPosition - container.offsetTop);
 
             if (
               Math.sqrt(dx * dx + dy * dy) < dots.distance &&
@@ -108,8 +117,8 @@ const CanvasDots: React.FC = () => {
     }
 
     const updateCanvasSize = () => {
-      canvas!.width = window.innerWidth;
-      canvas!.height = window.innerHeight;
+      canvas!.width = getWidth();
+      canvas!.height = getHeight();
       canvas!.style.display = "block";
       ctx.fillStyle = colorDot;
       ctx.lineWidth = 0.1;
@@ -120,7 +129,9 @@ const CanvasDots: React.FC = () => {
     };
 
     const createDots = () => {
-      if (canvas && ctx) {
+      if (stopped) return;
+      // Skip the work once the hero has scrolled out of view.
+      if (canvas && ctx && scrollPosition < canvas.height) {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         dots.array.forEach((dot) => {
           dot.create();
@@ -129,8 +140,9 @@ const CanvasDots: React.FC = () => {
         });
       }
 
+      if (reducedMotion) return;
       animationFrameId = requestAnimationFrame(() => {
-        setTimeout(createDots, 20);
+        timeoutId = setTimeout(createDots, 20);
       });
     };
 
@@ -146,23 +158,30 @@ const CanvasDots: React.FC = () => {
       scrollPosition = window.scrollY;
     };
 
-    const handleResize = () => {
-      updateCanvasSize();
-    };
+    // Only rebuild when the size really changes, so the mobile address bar
+    // showing/hiding doesn't reshuffle every dot.
+    const resizeObserver = new ResizeObserver(() => {
+      if (canvas!.width !== getWidth() || canvas!.height !== getHeight()) {
+        updateCanvasSize();
+        if (reducedMotion) createDots();
+      }
+    });
+    resizeObserver.observe(container);
 
     window.addEventListener("mousemove", handleMouseMove);
-    window.addEventListener("resize", handleResize);
     window.addEventListener("scroll", handleScroll);
 
     return () => {
+      stopped = true;
       cancelAnimationFrame(animationFrameId);
+      clearTimeout(timeoutId);
+      resizeObserver.disconnect();
       window.removeEventListener("mousemove", handleMouseMove);
-      window.removeEventListener("resize", handleResize);
       window.removeEventListener("scroll", handleScroll);
     };
   }, []);
 
-  return <canvas ref={canvasRef} className="absolute" />;
+  return <canvas ref={canvasRef} className="absolute inset-0" aria-hidden="true" />;
 };
 
 export default CanvasDots;

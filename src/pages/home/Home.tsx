@@ -1,25 +1,21 @@
-import Projects from "../../components/Projects/Projects";
-import Showcase from "../../components/Showcase/Showcase";
-import Welcome from "../../components/Welcome/Welcome";
 import Navbar from "../../components/Navbar/Navbar";
 import Hero from "../../components/Hero/Hero";
+import Projects from "../../components/Projects/Projects";
+import Designs from "../../components/Designs/Designs";
 import About from "../../components/About/About";
 import Footer from "../../components/Footer/Footer";
-import "../../styles/index.css";
 
-const Home = () => {
-  return (
-    <>
-      <Welcome />
+const Home = () => (
+  <>
+    <Navbar />
+    <main>
       <Hero />
-      <Navbar />
-      <About />
       <Projects />
-      <div className="my-32"></div>
-      <Showcase />
-      <Footer />
-    </>
-  );
-};
+      <Designs />
+      <About />
+    </main>
+    <Footer />
+  </>
+);
 
 export default Home;
