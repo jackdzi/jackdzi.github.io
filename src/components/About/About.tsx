@@ -13,23 +13,19 @@ const About = () => (
       </p>
       <p>
         I love anything technology, and I enjoy learning and using different
-        types of software, such as LaTeX, Neovim, Linux, and React. In my free
-        time, I like to read, solve puzzles, and play electric guitar.
+        types of software. Recently I've been interested in deploying local models on my own computer, using llama.cpp and vLLM. In my free
+        time I like to read, play electric guitar, and check out cool places to eat.
       </p>
       <dl>
         <div>
-          <dt>Languages</dt>
-          <dd>C++, Go, Python, TypeScript/JavaScript, R, SQL</dd>
-        </div>
-        <div>
           <dt>Reading</dt>
           <dd>
-            <cite>Stoner</cite> by John Williams
+            <cite>Madness and Civilization</cite> by Michel Foucault
           </dd>
         </div>
         <div>
-          <dt>Learning on guitar</dt>
-          <dd>“Angeles” by Elliott Smith</dd>
+          <dt>Listening to</dt>
+          <dd>Rainbow in the Sky by Paul Elstak</dd>
         </div>
       </dl>
     </div>
